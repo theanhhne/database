@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PhoneStore ERP Pro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --sidebar-w: 260px; --primary: #0d6efd; --dark: #1e293b; }
+        body { background: #f1f5f9; display: flex; font-family: 'Inter', sans-serif; overflow: hidden; }
+        
+        /* Sidebar Menu */
+        .sidebar { width: var(--sidebar-w); height: 100vh; background: var(--dark); color: #94a3b8; position: fixed; overflow-y: auto; z-index: 1000; }
+        .sidebar-brand { padding: 30px 20px; color: white; font-weight: 800; font-size: 1.4rem; border-bottom: 1px solid #334155; }
+        .nav-group { padding: 20px 15px 5px; font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: #64748b; }
+        .nav-item { padding: 12px 20px; cursor: pointer; transition: 0.2s; border-radius: 10px; margin: 2px 10px; display: flex; align-items: center; }
+        .nav-item i { width: 25px; }
+        .nav-item:hover, .nav-item.active { background: #334155; color: white; }
+        .nav-item.active { background: var(--primary); box-shadow: 0 4px 12px rgba(13, 110, 253, 0.3); }
+
+        /* Main Content Area */
+        .main-content { margin-left: var(--sidebar-w); flex: 1; height: 100vh; display: flex; flex-direction: column; }
+        .top-bar { background: white; padding: 15px 40px; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .content-body { flex: 1; padding: 30px; overflow-y: auto; }
+        .data-card { background: white; border-radius: 16px; box-shadow: 0 4px 25px rgba(0,0,0,0.05); padding: 25px; border: none; }
+        
+        /* Table Styling */
+        .table th { font-size: 0.8rem; text-transform: uppercase; color: #64748b; letter-spacing: 0.5px; border-top: none; }
+        .table td { vertical-align: middle; font-size: 0.9rem; color: #334155; }
+        .search-box { width: 300px; position: relative; }
+        .search-box i { position: absolute; left: 12px; top: 10px; color: #94a3b8; }
+        .search-box input { padding-left: 35px; border-radius: 10px; border: 1px solid #e2e8f0; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-brand"><i class="fa-solid fa-mobile-retro me-2 text-warning"></i> PhoneStore</div>
+    
+    <div class="nav-group">Nhân sự</div>
+    <div class="nav-item active" onclick="loadTab('nhan-vien', 'MaNV')"><i class="fa-solid fa-user-tie"></i> Nhân viên</div>
+    <div class="nav-item" onclick="loadTab('chuc-vi', 'ChucVi_id')"><i class="fa-solid fa-id-badge"></i> Chức vụ</div>
+    <div class="nav-item" onclick="loadTab('ca-lam', 'MaCL')"><i class="fa-solid fa-clock"></i> Ca làm</div>
+    <div class="nav-item" onclick="loadTab('cham-cong', 'MaCC')"><i class="fa-solid fa-calendar-check"></i> Chấm công</div>
+
+    <div class="nav-group">Kho & Sản phẩm</div>
+    <div class="nav-item" onclick="loadTab('dien-thoai', 'MaDT')"><i class="fa-solid fa-mobile-screen"></i> Điện thoại</div>
+    <div class="nav-item" onclick="loadTab('hang-sx', 'MaHSX')"><i class="fa-solid fa-industry"></i> Hãng sản xuất</div>
+    <div class="nav-item" onclick="loadTab('ton-kho', 'MaDT')"><i class="fa-solid fa-boxes-stacked"></i> Tồn kho</div>
+    <div class="nav-item" onclick="loadTab('kho-imei', 'IMEI')"><i class="fa-solid fa-barcode"></i> Kho IMEI</div>
+
+    <div class="nav-group">Kinh doanh</div>
+    <div class="nav-item" onclick="loadTab('khach-hang', 'MaKH')"><i class="fa-solid fa-users"></i> Khách hàng</div>
+    <div class="nav-item" onclick="loadTab('nha-cung-cap', 'MaNCC')"><i class="fa-solid fa-truck-field"></i> Nhà cung cấp</div>
+    <div class="nav-item" onclick="loadTab('hoa-don', 'MaHD')"><i class="fa-solid fa-file-invoice-dollar"></i> Hóa đơn</div>
+    <div class="nav-item" onclick="loadTab('bao-hanh', 'MaBH')"><i class="fa-solid fa-shield-halved"></i> Bảo hành</div>
+</div>
+
+<div class="main-content">
+    <div class="top-bar">
+        <h4 id="current-title" class="fw-bold m-0 text-dark">Best Phone Store All Over The World</h4>
+        <div class="d-flex align-items-center">
+            <div class="search-box me-4">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="search-input" class="form-control form-control-sm" 
+                       placeholder="Tìm kiếm..." oninput="debounceSearch(this.value)">
+            </div>
+            <span class="me-3 text-muted small">Admin: <b>Nhóm 6</b></span>
+            <button class="btn btn-primary btn-sm rounded-3 px-3 fw-bold" onclick="openAddModal()">+ THÊM MỚI</button>
+        </div>
+    </div>
+
+    <div class="content-body">
+        <div class="card data-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead id="tbl-head"></thead>
+                    <tbody id="tbl-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="dataModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content" style="border-radius: 20px; border: none; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-primary" id="modal-title">Thao tác dữ liệu</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4" id="modal-fields"></div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Hủy</button>
+                <button class="btn btn-primary rounded-pill px-4" onclick="saveData()">Lưu dữ liệu</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = 'http://localhost:3000/api';
+    let activeTable = 'nhan-vien', activePK = 'MaNV', isEditMode = false, editId = null, searchTimer;
+
+    // Cấu hình các cột cho 14 thực thể
+    const tableConfigs = {
+        'nhan-vien': { title: 'Nhân viên', fields: ['MaNV', 'NV_Ten', 'ChucVi_id', 'NV_Address', 'NV_Status'] },
+        'chuc-vi': { title: 'Chức vụ', fields: ['ChucVi_id', 'CV_Ten', 'Salary'] },
+        'khach-hang': { title: 'Khách hàng', fields: ['MaKH', 'TenKH', 'SDT', 'DiaChi', 'Email'] },        
+        'dien-thoai': { title: 'Điện thoại', fields: ['MaDT', 'TenDT', 'MaHSX', 'GiaBan', 'TrangThai'] },
+        'hang-sx': { title: 'Hãng sản xuất', fields: ['MaHSX', 'TenHSX', 'QuocGia'] },
+        'nha-cung-cap': { title: 'Nhà cung cấp', fields: ['MaNCC', 'TenNCC', 'SDT', 'DiaChi'] },
+        'ca-lam': { title: 'Ca làm', fields: ['MaCL', 'TenCL', 'Check_in', 'Check_out'] },
+        'cham-cong': { title: 'Chấm công', fields: ['MaNV', 'MaCL', 'TrangThai_CC'] },
+        'ton-kho': { title: 'Tồn kho', fields: ['MaCH', 'MaDT', 'SoLuongTon'] },
+        'kho-imei': { title: 'Kho IMEI', fields: ['IMEI', 'MaDT', 'Trang_Thai'] },
+        'hoa-don': { title: 'Hóa đơn', fields: ['MaHD', 'MaKH', 'MaNV', 'TongTien'] },
+        'bao-hanh': { title: 'Bảo hành', fields: ['MaBH', 'MaHD', 'MaDT', 'IMEI', 'TrangThai'] }
+    };
+
+    // 1. TẢI DỮ LIỆU & TÌM KIẾM
+    async function loadTab(endpoint, pk, query = '') {
+        activeTable = endpoint; activePK = pk;
+        if(!query) document.getElementById('search-input').value = '';
+        
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        event?.currentTarget?.classList.add('active');
+        document.getElementById('current-title').innerText = event?.currentTarget?.innerText || 'Quản lý';
+
+        const url = query ? `${API_URL}/${endpoint}?q=${query}` : `${API_URL}/${endpoint}`; 
+        try {
+            const res = await fetch(url);
+            const data = await res.json();
+            renderTable(data);
+        } catch (e) { document.getElementById('tbl-body').innerHTML = '<tr><td class="text-danger">Lỗi kết nối Backend!</td></tr>'; }
+    }
+
+    // 2. HIỂN THỊ BẢNG (Xử lý lỗi [object Object])
+    function renderTable(data) {
+    const head = document.getElementById('tbl-head'), body = document.getElementById('tbl-body');
+    if (!data || data.length === 0) { body.innerHTML = '<tr><td class="text-center py-5">Trống</td></tr>'; return; }
+    
+    const columns = Object.keys(data[0]);
+    head.innerHTML = `<tr>${columns.map(c => `<th>${c}</th>`).join('')} <th class="text-end">Hành động</th></tr>`;
+    
+    body.innerHTML = data.map(row => `
+        <tr>
+            ${columns.map(c => {
+                let val = row[c];
+                // Nếu là một "cục" dữ liệu lồng nhau
+                if (val && typeof val === 'object') {
+                    // Ưu tiên lấy Mã HD, Tên nhân viên, Tên máy...
+                    val = val.MaHD || val.NV_Ten || val.CV_Ten || val.TenDT || val.TenKH || val.TenHSX || JSON.stringify(val);
+                }
+                return `<td>${val || ''}</td>`;
+            }).join('')}
+            <td class="text-end">
+                <button class="btn btn-sm text-primary me-2" onclick="openEditModal('${row[activePK]}')"><i class="fa-solid fa-pen"></i></button>
+                <button class="btn btn-sm text-danger" onclick="deleteItem('${row[activePK]}')"><i class="fa-solid fa-trash"></i></button>
+            </td>
+        </tr>`).join('');
+}
+
+    // 3. XỬ LÝ TÌM KIẾM (Debounce)
+    function debounceSearch(val) {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => loadTab(activeTable, activePK, val), 400);
+    }
+
+    // 4. THÊM / SỬA DỮ LIỆU
+    function openAddModal() {
+        isEditMode = false; editId = null;
+        document.getElementById('modal-title').innerText = "Thêm " + tableConfigs[activeTable].title;
+        renderForm({});
+        new bootstrap.Modal(document.getElementById('dataModal')).show();
+    }
+
+    async function openEditModal(id) {
+        isEditMode = true; editId = id;
+        document.getElementById('modal-title').innerText = "Cập nhật " + tableConfigs[activeTable].title;
+        const res = await fetch(`${API_URL}/${activeTable}`);
+        const data = await res.json();
+        const item = data.find(x => x[activePK] == id);
+        renderForm(item);
+        new bootstrap.Modal(document.getElementById('dataModal')).show();
+    }
+
+    function renderForm(item) {
+        document.getElementById('modal-fields').innerHTML = tableConfigs[activeTable].fields.map(f => `
+            <div class="mb-3">
+                <label class="form-label small fw-bold text-muted text-uppercase">${f}</label>
+                <input type="text" class="form-control rounded-3" id="form-${f}" value="${item[f] || ''}" ${isEditMode && f === activePK ? 'readonly' : ''}>
+            </div>`).join('');
+    }
+
+    async function saveData() {
+        const payload = {};
+        tableConfigs[activeTable].fields.forEach(f => payload[f] = document.getElementById(`form-${f}`).value);
+        
+        const method = isEditMode ? 'PUT' : 'POST';
+        const url = isEditMode ? `${API_URL}/${activeTable}/${editId}` : `${API_URL}/${activeTable}`;
+        
+        await fetch(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        bootstrap.Modal.getInstance(document.getElementById('dataModal')).hide();
+        loadTab(activeTable, activePK);
+    }
+
+    async function deleteItem(id) {
+        if(confirm(`Xác nhận xóa bản ghi ${id}?`)) {
+            await fetch(`${API_URL}/${activeTable}/${id}`, { method: 'DELETE' });
+            loadTab(activeTable, activePK);
+        }
+    }
+
+    // [Frontend - index.html] Hàm In hóa đơn
+function printInvoice(data) {
+    const isXuat = data.MaHD ? true : false;
+    const title = isXuat ? "HÓA ĐƠN BÁN HÀNG" : "PHIẾU NHẬP HÀNG";
+    const maGD = isXuat ? data.MaHD : data.MaPN;
+
+    const printWin = window.open('', '', 'width=800,height=900');
+    printWin.document.write(`
+        <html>
+        <head>
+            <style>
+                body { font-family: 'Arial'; padding: 20px; }
+                .text-center { text-align: center; }
+                table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+                th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+                .total-row { font-weight: bold; font-size: 1.2em; text-align: right; }
+            </style>
+        </head>
+        <body>
+            <h2 class="text-center">PHONESTORE MANAGER - PTIT</h2>
+            <h3 class="text-center">${title}</h3>
+            <p>Mã giao dịch: <b>${maGD}</b></p>
+            <p>Ngày: ${new Date().toLocaleString()}</p>
+            <hr>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Số lượng</th>
+                        <th>Đơn giá</th>
+                        <th>Thành tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${data.items.map(item => `
+                        <tr>
+                            <td>${item.TenDT || item.MaDT}</td>
+                            <td>${item.SoLuong}</td>
+                            <td>${Number(item.DonGia).toLocaleString()} đ</td>
+                            <td>${Number(item.SoLuong * item.DonGia).toLocaleString()} đ</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+            <div class="total-row">TỔNG CỘNG: ${Number(data.TongTien).toLocaleString()} VNĐ</div>
+            <p class="text-center" style="margin-top: 40px;"><i>Cảm ơn Chủ tịch Thế Anh đã tin dùng hệ thống!</i></p>
+        </body>
+        </html>
+    `);
+    printWin.document.close();
+    printWin.print();
+}
+
+    window.onload = () => loadTab('nhan-vien', 'MaNV');
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

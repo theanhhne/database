@@ -1,4 +1,3 @@
--- 1. TẠO CÁC BẢNG ĐỘC LẬP
 CREATE TABLE ChucVi (
     ChucVi_id VARCHAR(20) PRIMARY KEY,
     CV_Ten NVARCHAR(100) NOT NULL,
